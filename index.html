@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI CareerFit — Resume &amp; Job Match Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="#FDE1EF"/>
+        <circle cx="20" cy="30" r="14" fill="#3A2A20"/>
+        <circle cx="20" cy="30" r="8" fill="#F1C7A8"/>
+        <circle cx="80" cy="30" r="14" fill="#3A2A20"/>
+        <circle cx="80" cy="30" r="8" fill="#F1C7A8"/>
+        <circle cx="50" cy="48" r="30" fill="#3A2A20"/>
+        <ellipse cx="50" cy="54" rx="20" ry="16" fill="#F1C7A8"/>
+        <circle cx="41" cy="44" r="4" fill="#1A1420"/>
+        <circle cx="59" cy="44" r="4" fill="#1A1420"/>
+        <circle cx="50" cy="54" r="3" fill="#1A1420"/>
+        <path d="M40 60 Q50 68 60 60" stroke="#1A1420" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span class="brand-name">AI CareerFit</span>
+  </div>
+  <div class="topbar-sub">your friendly resume-to-job match checker</div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Resume × Job Match</p>
+      <h1>How well do you<br><span class="accent">actually</span> match this role?</h1>
+      <p class="hero-sub">Upload your resume and paste a job description. CareerFit reads both like a recruiter would — then tells you exactly what's missing and how to close the gap.</p>
+    </div>
+    <div class="hero-mascot" aria-hidden="true">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="#FDE1EF"/>
+        <circle cx="20" cy="30" r="14" fill="#3A2A20"/>
+        <circle cx="20" cy="30" r="8" fill="#F1C7A8"/>
+        <circle cx="80" cy="30" r="14" fill="#3A2A20"/>
+        <circle cx="80" cy="30" r="8" fill="#F1C7A8"/>
+        <circle cx="50" cy="48" r="30" fill="#3A2A20"/>
+        <ellipse cx="50" cy="54" rx="20" ry="16" fill="#F1C7A8"/>
+        <circle cx="41" cy="44" r="4" fill="#1A1420"/>
+        <circle cx="59" cy="44" r="4" fill="#1A1420"/>
+        <circle cx="50" cy="54" r="3" fill="#1A1420"/>
+        <path d="M40 60 Q50 68 60 60" stroke="#1A1420" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="panel input-panel">
+    <form id="analyze-form">
+      <div class="field-grid">
+
+        <div class="field">
+          <label for="resume-input">Resume file</label>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="resume-input" name="resume" accept=".pdf,.docx,.txt" hidden>
+            <div class="dropzone-inner" id="dropzone-inner">
+              <span class="dz-icon">↑</span>
+              <span class="dz-text">Drop file or <span class="dz-link">browse</span></span>
+              <span class="dz-hint">PDF · DOCX · TXT — max 5MB</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="jd-input">Job description</label>
+          <textarea id="jd-input" name="job_description" placeholder="Paste the full job description here — including required skills and qualifications..." rows="10"></textarea>
+        </div>
+
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" id="analyze-btn" class="btn-primary">
+          <span id="btn-label">Run analysis</span>
+        </button>
+        <button type="button" id="ats-btn" class="btn-secondary">
+          <span id="ats-btn-label">Check ATS score</span>
+        </button>
+      </div>
+      <p id="form-error" class="form-error" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="panel results-panel" id="results" hidden>
+
+    <p class="eyebrow">Match Score</p>
+
+    <div class="score-row">
+      <div class="gauge-wrap">
+        <svg class="gauge" viewBox="0 0 140 140">
+          <circle class="gauge-track" cx="70" cy="70" r="60"></circle>
+          <circle class="gauge-fill" id="gauge-fill" cx="70" cy="70" r="60"></circle>
+        </svg>
+        <div class="gauge-label">
+          <span id="score-number">0</span><span class="gauge-pct">%</span>
+        </div>
+      </div>
+      <div class="score-summary">
+        <p id="score-headline" class="score-headline"></p>
+        <div class="chip-row">
+          <div class="chip-group">
+            <span class="chip-group-label matched-label">Matched</span>
+            <div class="chips" id="matched-chips"></div>
+          </div>
+          <div class="chip-group">
+            <span class="chip-group-label gap-label">Missing — required</span>
+            <div class="chips" id="missing-required-chips"></div>
+          </div>
+          <div class="chip-group">
+            <span class="chip-group-label pref-label">Missing — preferred</span>
+            <div class="chips" id="missing-preferred-chips"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="eyebrow section-space">Learning Plan</p>
+    <p class="section-sub">Ordered by prerequisite — earlier items unblock the ones below them.</p>
+    <ol class="plan-list" id="plan-list"></ol>
+
+    <p class="eyebrow section-space">Interview Prep</p>
+    <p class="section-sub">Questions generated from your skill gaps, so you can close them before an interviewer finds them.</p>
+    <div class="qa-accordion" id="qa-accordion"></div>
+
+  </section>
+
+  <section class="panel ats-panel" id="ats-results" hidden>
+    <p class="eyebrow">ATS Score</p>
+    <p class="section-sub">How well an Applicant Tracking System would parse this resume — independent of any specific job.</p>
+
+    <div class="score-row">
+      <div class="gauge-wrap">
+        <svg class="gauge" viewBox="0 0 140 140">
+          <circle class="gauge-track" cx="70" cy="70" r="60"></circle>
+          <circle class="gauge-fill" id="ats-gauge-fill" cx="70" cy="70" r="60"></circle>
+        </svg>
+        <div class="gauge-label">
+          <span id="ats-score-number">0</span><span class="gauge-pct">%</span>
+        </div>
+      </div>
+      <div class="score-summary">
+        <div class="ats-breakdown" id="ats-breakdown"></div>
+      </div>
+    </div>
+
+    <div class="ats-lists">
+      <div class="chip-group">
+        <span class="chip-group-label matched-label">Strengths</span>
+        <ul class="ats-list" id="ats-strengths"></ul>
+      </div>
+      <div class="chip-group">
+        <span class="chip-group-label gap-label">Issues to fix</span>
+        <ul class="ats-list" id="ats-issues"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel bullet-panel">
+    <p class="eyebrow">Bullet Rewrite</p>
+    <h2 class="panel-title">Sharpen a resume line</h2>
+    <p class="section-sub">Paste one project bullet. CareerFit restructures it with a strong verb and explicit tech stack — no invented claims, just better framing of what you wrote.</p>
+    <div class="bullet-row">
+      <input type="text" id="bullet-input" placeholder="e.g. Made an expense tracker using Java.">
+      <button id="bullet-btn" class="btn-secondary">Rewrite</button>
+    </div>
+    <div class="bullet-output" id="bullet-output" hidden>
+      <span class="bullet-output-label">Rewritten</span>
+      <p id="bullet-improved"></p>
+    </div>
+  </section>
+
+  <section class="panel faq-panel">
+    <p class="eyebrow">FAQs</p>
+    <h2 class="panel-title">Common questions</h2>
+    <div class="faq-list">
+
+      <details class="faq-item">
+        <summary><span class="faq-icon">+</span> How is the Match Score different from the ATS Score?</summary>
+        <p class="faq-answer">The Match Score compares your resume against one specific job description — it tells you how well you fit that role. The ATS Score looks at your resume on its own, checking whether it's structured in a way that Applicant Tracking Systems can actually parse correctly, regardless of which job you're applying to.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary><span class="faq-icon">+</span> How does the AI analysis actually work?</summary>
+        <p class="faq-answer">Your resume text and the job description are sent to Google's Gemini AI model, which reads both and reasons about skill overlaps, gaps, and priorities — the same way a human recruiter would scan a resume. If the AI is ever unavailable, a rule-based keyword engine steps in automatically so you still get a result.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary><span class="faq-icon">+</span> Is my resume data stored anywhere?</summary>
+        <p class="faq-answer">Uploaded files are deleted from the server immediately after analysis. Only the analysis results — score, skills, and summary — are saved locally so you can review past checks.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary><span class="faq-icon">+</span> What file types can I upload?</summary>
+        <p class="faq-answer">PDF, DOCX, and TXT files are supported, up to 5MB. For the most accurate parsing, a simple single-column layout works best — heavy use of tables or text boxes can confuse both this tool and real-world ATS systems.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary><span class="faq-icon">+</span> Why did I get a low ATS score even though my resume looks good?</summary>
+        <p class="faq-answer">ATS scoring only cares about what it can extract as plain text — visual design doesn't factor in. Common causes of a low score are missing standard section headers, no detectable email or phone number, too few bullet points, or a layout (columns, tables, graphics) that breaks text extraction.</p>
+      </details>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span class="foot-brand">AI CareerFit</span> — built with Flask + Gemini AI. Free to run, no subscription.
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
